@@ -4,10 +4,10 @@
 
 $ gcc -std=c17 -fPIC -gdwarf-4 -Wall -Wextra -Wwrite-strings -Wno-parentheses -Wpedantic -Warray-bounds -Wconversion  -Wstrict-prototypes -fanalyzer encrypt.c -o enc  
 
-encrypt.c: In function 'main':
-encrypt.c:9:19: warning: passing argument 2 of 'openFile' discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
-    9 | #define READ_MODE "r"
-      |                   ^~~
+encrypt.c: In function 'main':  
+encrypt.c:9:19: warning: passing argument 2 of 'openFile' discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]  
+    9 | #define READ_MODE "r"  
+      |                   ^~~  
 encrypt.c:36:42: note: in expansion of macro 'READ_MODE'
    36 |     if (( file_ptr = openFile(file_name, READ_MODE)) != NULL){
       |                                          ^~~~~~~~~
