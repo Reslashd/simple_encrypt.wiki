@@ -8,79 +8,79 @@ encrypt.c: In function 'main':
 encrypt.c:9:19: warning: passing argument 2 of 'openFile' discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]  
     9 | #define READ_MODE "r"  
       |                   ^~~    
-encrypt.c:36:42: note: in expansion of macro 'READ_MODE'
-   36 |     if (( file_ptr = openFile(file_name, READ_MODE)) != NULL){
-      |                                          ^~~~~~~~~
-encrypt.c:17:39: note: expected 'char *' but argument is of type 'const char *'
-   17 | FILE* openFile(char* file_name, char* file_mode);
-      |                                 ~~~~~~^~~~~~~~~
-encrypt.c: In function 'showMenu':
-encrypt.c:155:14: warning: conversion from 'int' to 'char' may change value [-Wconversion]
-  155 |     choice = getchar();
-      |              ^~~~~~~
-encrypt.c:8:20: warning: passing argument 2 of 'openFile' discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
-    8 | #define WRITE_MODE "w"
-      |                    ^~~
-encrypt.c:160:29: note: in expansion of macro 'WRITE_MODE'
-  160 |         openFile(file_name, WRITE_MODE);
-      |                             ^~~~~~~~~~
-encrypt.c:119:39: note: expected 'char *' but argument is of type 'const char *'
-  119 | FILE* openFile(char* file_name, char* file_mode)
-      |                                 ~~~~~~^~~~~~~~~
-encrypt.c:8:20: warning: passing argument 2 of 'openFile' discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
-    8 | #define WRITE_MODE "w"
-      |                    ^~~
-encrypt.c:168:29: note: in expansion of macro 'WRITE_MODE'
-  168 |         openFile(file_name, WRITE_MODE);
-      |                             ^~~~~~~~~~
-encrypt.c:119:39: note: expected 'char *' but argument is of type 'const char *'
-  119 | FILE* openFile(char* file_name, char* file_mode)
-      |                                 ~~~~~~^~~~~~~~~
-encrypt.c: In function 'openFile':
-encrypt.c:125:12: warning: leak of FILE 'file_ptr' [CWE-775] [-Wanalyzer-file-leak]
-  125 |     return file_ptr;
-      |            ^~~~~~~~
-  'showMenu': events 1-4
-    |
-    |  144 | void showMenu(int has_signature, char file_content[][MAX_LENGTH], int lines_read, FILE * file_ptr, char* file_name){
-    |      |      ^~~~~~~~
-    |      |      |
-    |      |      (1) entry to 'showMenu'
-    |......
-    |  157 |     if( has_signature == 0 && choice == '1'){
-    |      |       ~
-    |      |       |
-    |      |       (2) following 'true' branch...
-    |  158 |         printf("\nEncrypting file...\n");
-    |      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    |      |         |
-    |      |         (3) ...to here
-    |  159 |         //Open file for writing (erasing all contents!)
-    |  160 |         openFile(file_name, WRITE_MODE);
-    |      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    |      |         |
-    |      |         (4) calling 'openFile' from 'showMenu'
-    |
-    +--> 'openFile': events 5-10
-           |
-           |  119 | FILE* openFile(char* file_name, char* file_mode)
-           |      |       ^~~~~~~~
-           |      |       |
-           |      |       (5) entry to 'openFile'
-           |......
-           |  122 |     if (( file_ptr = fopen(file_name, file_mode )) == NULL ){
-           |      |        ~             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-           |      |        |             |
-           |      |        |             (6) opened here
-           |      |        (7) assuming 'file_ptr' is non-NULL
-           |      |        (8) following 'false' branch (when 'file_ptr' is non-NULL)...
-           |......
-           |  125 |     return file_ptr;
-           |      |            ~~~~~~~~
-           |      |            |
-           |      |            (9) ...to here
-           |      |            (10) 'file_ptr' leaks here; was opened at (6)
-           |
+encrypt.c:36:42: note: in expansion of macro 'READ_MODE'  
+   36 |     if (( file_ptr = openFile(file_name, READ_MODE)) != NULL){  
+      |                                          ^~~~~~~~~  
+encrypt.c:17:39: note: expected 'char *' but argument is of type 'const char *'  
+   17 | FILE* openFile(char* file_name, char* file_mode);  
+      |                                 ~~~~~~^~~~~~~~~  
+encrypt.c: In function 'showMenu':  
+encrypt.c:155:14: warning: conversion from 'int' to 'char' may change value [-Wconversion]  
+  155 |     choice = getchar();  
+      |              ^~~~~~~  
+encrypt.c:8:20: warning: passing argument 2 of 'openFile' discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]  
+    8 | #define WRITE_MODE "w"  
+      |                    ^~~  
+encrypt.c:160:29: note: in expansion of macro 'WRITE_MODE'  
+  160 |         openFile(file_name, WRITE_MODE);  
+      |                             ^~~~~~~~~~  
+encrypt.c:119:39: note: expected 'char *' but argument is of type 'const char *'  
+  119 | FILE* openFile(char* file_name, char* file_mode)  
+      |                                 ~~~~~~^~~~~~~~~  
+encrypt.c:8:20: warning: passing argument 2 of 'openFile' discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]  
+    8 | #define WRITE_MODE "w"  
+      |                    ^~~  
+encrypt.c:168:29: note: in expansion of macro 'WRITE_MODE'  
+  168 |         openFile(file_name, WRITE_MODE);  
+      |                             ^~~~~~~~~~  
+encrypt.c:119:39: note: expected 'char *' but argument is of type 'const char *'  
+  119 | FILE* openFile(char* file_name, char* file_mode)  
+      |                                 ~~~~~~^~~~~~~~~  
+encrypt.c: In function 'openFile':  
+encrypt.c:125:12: warning: leak of FILE 'file_ptr' [CWE-775] [-Wanalyzer-file-leak]  
+  125 |     return file_ptr;  
+      |            ^~~~~~~~  
+  'showMenu': events 1-4  
+    |  
+    |  144 | void showMenu(int has_signature, char file_content[][MAX_LENGTH], int lines_read, FILE * file_ptr, char* file_name){  
+    |      |      ^~~~~~~~  
+    |      |      |    
+    |      |      (1) entry to 'showMenu'  
+    |......  
+    |  157 |     if( has_signature == 0 && choice == '1'){  
+    |      |       ~  
+    |      |       |  
+    |      |       (2) following 'true' branch...  
+    |  158 |         printf("\nEncrypting file...\n");  
+    |      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~  
+    |      |         |  
+    |      |         (3) ...to here  
+    |  159 |         //Open file for writing (erasing all contents!)  
+    |  160 |         openFile(file_name, WRITE_MODE);  
+    |      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~  
+    |      |         |  
+    |      |         (4) calling 'openFile' from 'showMenu'  
+    |  
+    +--> 'openFile': events 5-10  
+           |  
+           |  119 | FILE* openFile(char* file_name, char* file_mode)  
+           |      |       ^~~~~~~~  
+           |      |       |  
+           |      |       (5) entry to 'openFile'  
+           |......  
+           |  122 |     if (( file_ptr = fopen(file_name, file_mode )) == NULL ){  
+           |      |        ~             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~  
+           |      |        |             |  
+           |      |        |             (6) opened here  
+           |      |        (7) assuming 'file_ptr' is non-NULL  
+           |      |        (8) following 'false' branch (when 'file_ptr' is non-NULL)...  
+           |......  
+           |  125 |     return file_ptr;  
+           |      |            ~~~~~~~~  
+           |      |            |  
+           |      |            (9) ...to here  
+           |      |            (10) 'file_ptr' leaks here; was opened at (6)  
+           |  
 
 * WRITE_MODE and READ_MODE are unnecessary. "w" and "r" are clear as they are.
 
