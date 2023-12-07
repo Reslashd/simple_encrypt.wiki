@@ -1,6 +1,6 @@
-From Code Review Stack Exchange: https://codereview.stackexchange.com/questions/288139/simple-text-file-encryption-and-decryption
+### # Via Code Review Stack Exchange: https://codereview.stackexchange.com/questions/288139/simple-text-file-encryption-and-decryption
 
-- Enable more compiler warnings.
+* Enable more compiler warnings.
 
 $ gcc -std=c17 -fPIC -gdwarf-4 -Wall -Wextra -Wwrite-strings -Wno-parentheses -Wpedantic -Warray-bounds -Wconversion  -Wstrict-prototypes -fanalyzer encrypt.c -o enc
 encrypt.c: In function 'main':
@@ -81,76 +81,65 @@ encrypt.c:125:12: warning: leak of FILE 'file_ptr' [CWE-775] [-Wanalyzer-file-le
            |      |            (10) 'file_ptr' leaks here; was opened at (6)
            |
 
-    - WRITE_MODE and READ_MODE are unnecessary. "w" and "r" are clear as they are.
+* WRITE_MODE and READ_MODE are unnecessary. "w" and "r" are clear as they are.
 
-    - You won't require the forward declarations if you simply define move the definition of main() to the end of the program.
+* You won't require the forward declarations if you simply define move the definition of main() to the end of the program.
 
-    - Use puts()/fputs() when the formatting capabilities of printf()/fprintf() are not required.
+* Use puts()/fputs() when the formatting capabilities of printf()/fprintf() are not required.
 
-    - Reduce scope of variables. In main(), lines_read and has_signature need not be visible outside of the (only) if statement.
+* Reduce scope of variables. In main(), lines_read and has_signature need not be visible outside of the (only) if statement.
 
-    - Use bool from stdbool.h to denote a binary state instead of 0 and 1. has_signature should be a bool.
+* Use bool from stdbool.h to denote a binary state instead of 0 and 1. has_signature should be a bool.
 
-    - Use size_t for sizes, cardinalities, and ordinal numbers. lines_read need not be signed.
+* Use size_t for sizes, cardinalities, and ordinal numbers. lines_read need not be signed.
 
-    - Use EXIT_SUCCESS and EXIT_FAILURE from stdlib.h as the exit status codes instead of magic values.
+* Use EXIT_SUCCESS and EXIT_FAILURE from stdlib.h as the exit status codes instead of magic values.
 
-    - openFile() simply returns NULL if fopen() fails. I don't see a point of writing a wrapper around fopen() here, especially when you ignore the return value of that wrapper.
+* openFile() simply returns NULL if fopen() fails. I don't see a point of writing a wrapper around fopen() here, especially when you ignore the return value of that wrapper.
 
-    - closeFile() won't be required if you check the return value of fopen(), or the wrapper around it.
+* closeFile() won't be required if you check the return value of fopen(), or the wrapper around it.
 
-    - readFile() doesn't check whether there are more than MAX_LINES in the file and would continue to write past the buffer in case it does, which would result in undefined behavior. But why is there a limit to the number and length of lines? What if someone wants to encrypt a file that has more than MAX_LINES lines, or lines exceeding MAX_LENGTH characters? Dynamic memory allocation would be more apt here.
+* readFile() doesn't check whether there are more than MAX_LINES in the file and would continue to write past the buffer in case it does, which would result in undefined behavior. But why is there a limit to the number and length of lines? What if someone wants to encrypt a file that has more than MAX_LINES lines, or lines exceeding MAX_LENGTH characters? Dynamic memory allocation would be more apt here.
 
-    - addSignature() doesn't check whether lines_read < MAX_LINES before copying the signature. Same for checkSignature() and removeSignature().
+* addSignature() doesn't check whether lines_read < MAX_LINES before copying the signature. Same for checkSignature() and removeSignature().
 
-    - checkSignature() can be simplified:
+* checkSignature() can be simplified:
 
-    int checkSignature(char file_content[][MAX_LENGTH], int lines_read) {
-    #if 0
-        if(strcmp(file_content[lines_read-1],"S_ENCRYPT23") == 0){
-            // File is encrypted
-            return 1;
-        } else{
-            // File is not encrypted
-            return 0;
-        }
-    #else
-        return strcmp(file_content[lines_read - 1], "S_ENCRYPT23") == 0;
-    #endif
-    }
+`return strcmp(file_content[lines_read - 1], "S_ENCRYPT23") == 0;`
 
-    - In getFileName(), the return value of fgets() is ignored.
+* In getFileName(), the return value of fgets() is ignored.
 
-    - lines_read = lines_read + 1; can be written as: lines_read += 1, or ++lines_read/lines_read++. Though, I don't see why you decremented lines_read by 1 before looping through the lines only to choose i <= lines_read as the loop condition, and then incrementing it back to the previous value.
+* lines_read = lines_read + 1; can be written as: lines_read += 1, or ++lines_read/lines_read++. Though, I don't see why you decremented lines_read by 1 before looping through the lines only to choose i <= lines_read as the loop condition, and then incrementing it back to the previous value.
 
-    - encryptData() and decryptData() are basically the same function. Consider:
+* encryptData() and decryptData() are basically the same function. Consider:
 
-    void crypt(char file_content[][MAX_LENGTH], int lines_read, int op) {
-       int row = 0; // line number (0 is the first line)
-       int column = 0; // character number (0 is the first character on a line)
+`void crypt(char file_content[][MAX_LENGTH], int lines_read, int op) {`
+   `int row = 0; // line number (0 is the first line)`
+   `int column = 0; // character number (0 is the first character on a line)`
 
-       for (row = 0; row < lines_read; row++) {
-            column = 0;
-            while (file_content[row][column] != '\0') {
-                if (file_content[row][column] != '\n') {
-                    file_content[row][column] = (op == 1) ? file_content[row][column] + 1 : file_content[row][column] - 1;
-                    column++;
-                } else {
-                    column++;
-                }
-            }
-        }
-    }
+   `for (row = 0; row < lines_read; row++) {`
+        `column = 0;`
+        `while (file_content[row][column] != '\0') {`
+            `if (file_content[row][column] != '\n') {`
+                `file_content[row][column] = (op == 1) ? file_content[row][column] + 1 : file_content[row][column] - 1;`
+                `column++;`
+            `} else {`
+                `column++;`
+            `}`
+        `}`
+    `}`
+`}`
 
-    void encryptData(char file_content[][MAX_LENGTH], int lines_read) {
-       crypt(file_content, lines_read, 1);
-       addSignature(file_content, lines_read);
-    }
+`void encryptData(char file_content[][MAX_LENGTH], int lines_read) 
+{
+   crypt(file_content, lines_read, 1);
+  `addSignature(file_content, lines_read);
+`}`
 
-    void decryptData(char file_content[][MAX_LENGTH], int lines_read) {
-        crypt(file_content, lines_read, 0);
-        removeSignature(file_content, lines_read);
-    } 
+`void decryptData(char file_content[][MAX_LENGTH], int lines_read) {`
+    `crypt(file_content, lines_read, 0);`
+    `removeSignature(file_content, lines_read);`
+`} `
 
-  - It would have been better if the program accepted the file name and the operation to be performed as command-line arguments.
+* It would have been better if the program accepted the file name and the operation to be performed as command-line arguments.
 
