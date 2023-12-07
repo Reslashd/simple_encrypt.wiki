@@ -5,7 +5,7 @@
    `if ((file_ptr = openFile(file_name, READ_MODE)) != NULL) {`  
     `printf("\n*** FILE OPENED ***\n");`  
   
-    `// Read file and store in `file_content``  
+    `// Read file and store in `file_content`  
     `lines_read = readFile(file_content, file_ptr);`  
     `closeFile(file_ptr);`  
   
