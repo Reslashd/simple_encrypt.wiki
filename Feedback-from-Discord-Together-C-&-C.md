@@ -1,18 +1,17 @@
 # a_rui_r:  
-    
-`char file_content[MAX_LINES][MAX_LENGTH] = {{'\0'}};`  
+
+`  char file_content[MAX_LINES][MAX_LENGTH] = {{'\0'}};`  
 `@`  
    `if ((file_ptr = openFile(file_name, READ_MODE)) != NULL) {`  
     `printf("\n*** FILE OPENED ***\n");`  
   
-    `// Read file and store in `file_content`  
-    `lines_read = readFile(file_content, file_ptr);`  
-    `closeFile(file_ptr);`  
+`// Read file and store in file_content`  
+`lines_read = readFile(file_content, file_ptr);`  
+ `closeFile(file_ptr);`  
   
-    `// Set signature flag for showMenu`  
-    `has_signature = checkSignature(file_content, lines_read);`  
-  
-    `showMenu(has_signature, file_content, lines_read, file_ptr, file_name);`  
+`// Set signature flag for showMenu`  
+`has_signature = checkSignature(file_content, lines_read);`  
+`showMenu(has_signature, file_content, lines_read, file_ptr, file_name);`  
   `} else {`  
     `printf("\n*** ERROR OPENING FILE ***\n");`  
   `}`  
@@ -36,5 +35,13 @@
     `}`  
   `}`  
   `return lines_read;`  
-`}`  
-Between each @ is where I changed the code.  
+`}` 
+
+Between each @ is where I changed the code.
+
+# MyNameIsTrez
+
+Make sure to use your FILENAME_LENGTH in fgets(file_name, 100, stdin);  
+
+Because I don't know how you compile it, I can recommend my favorites that help a ton with finding subtle issues:  
+`-Wall -Wextra -Werror -Wpedantic -fsanitize=address,undefined -Wfatal-errors -g`
