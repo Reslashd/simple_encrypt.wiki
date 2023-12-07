@@ -114,32 +114,32 @@ encrypt.c:125:12: warning: leak of FILE 'file_ptr' [CWE-775] [-Wanalyzer-file-le
 
 * encryptData() and decryptData() are basically the same function. Consider:
 
-`void crypt(char file_content[][MAX_LENGTH], int lines_read, int op) {`
-   `int row = 0; // line number (0 is the first line)`
-   `int column = 0; // character number (0 is the first character on a line)`
-
-   `for (row = 0; row < lines_read; row++) {`
-        `column = 0;`
-        `while (file_content[row][column] != '\0') {`
-            `if (file_content[row][column] != '\n') {`
-                `file_content[row][column] = (op == 1) ? file_content[row][column] + 1 : file_content[row][column] - 1;`
-                `column++;`
-            `} else {`
-                `column++;`
-            `}`
-        `}`
-    `}`
-`}`
-
-`void encryptData(char file_content[][MAX_LENGTH], int lines_read){  
-   crypt(file_content, lines_read, 1);  
-  `addSignature(file_content, lines_read);  
-`}`  
+`void crypt(char file_content[][MAX_LENGTH], int lines_read, int op) {  `  
+   `int row = 0; // line number (0 is the first line)  `  
+   `int column = 0; // character number (0 is the first character on a line)  `  
   
-`void decryptData(char file_content[][MAX_LENGTH], int lines_read) {`  
-    `crypt(file_content, lines_read, 0);`  
-    `removeSignature(file_content, lines_read);`  
-`} `  
+   `for (row = 0; row < lines_read; row++) {  `  
+        `column = 0;  `  
+        `while (file_content[row][column] != '\0') {  `  
+            `if (file_content[row][column] != '\n') {  `  
+                `file_content[row][column] = (op == 1) ? file_content[row][column] + 1 : file_content[row][column] - 1;  `  
+                `column++;  `  
+            `} else {  `  
+                `column++;  `  
+            `}  `  
+        `}  `  
+    `}  `  
+`}  `  
+  
+`void encryptData(char file_content[][MAX_LENGTH], int lines_read) {  `  
+   `crypt(file_content, lines_read, 1);  `  
+   `addSignature(file_content, lines_read);  `  
+`}  `  
+   
+`void decryptData(char file_content[][MAX_LENGTH], int lines_read) {  `  
+    `crypt(file_content, lines_read, 0);  `  
+    `removeSignature(file_content, lines_read);  `  
+`}   `  
 
 * It would have been better if the program accepted the file name and the operation to be performed as command-line arguments.
 
