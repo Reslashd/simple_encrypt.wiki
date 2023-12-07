@@ -131,16 +131,15 @@ encrypt.c:125:12: warning: leak of FILE 'file_ptr' [CWE-775] [-Wanalyzer-file-le
     `}`
 `}`
 
-`void encryptData(char file_content[][MAX_LENGTH], int lines_read) 
-{
-   crypt(file_content, lines_read, 1);
-  `addSignature(file_content, lines_read);
-`}`
-
-`void decryptData(char file_content[][MAX_LENGTH], int lines_read) {`
-    `crypt(file_content, lines_read, 0);`
-    `removeSignature(file_content, lines_read);`
-`} `
+`void encryptData(char file_content[][MAX_LENGTH], int lines_read){  
+   crypt(file_content, lines_read, 1);  
+  `addSignature(file_content, lines_read);  
+`}`  
+  
+`void decryptData(char file_content[][MAX_LENGTH], int lines_read) {`  
+    `crypt(file_content, lines_read, 0);`  
+    `removeSignature(file_content, lines_read);`  
+`} `  
 
 * It would have been better if the program accepted the file name and the operation to be performed as command-line arguments.
 
